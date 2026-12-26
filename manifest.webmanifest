@@ -1,0 +1,9 @@
+{
+  "name": "Late Checkout",
+  "short_name": "Late Checkout",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}
