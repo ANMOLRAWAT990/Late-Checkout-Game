@@ -11,7 +11,7 @@ export function initTouch(a) {
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, () => { e.classList.remove('dn'); if (hold) keys[key] = false; }); e.addEventListener('contextmenu', v => v.preventDefault()); };
   const free = () => !C.on && !G.dead;
   btn('use', 'USE', 'e', true, free); btn('breath', 'BREATH', ' ', true, () => !!G.hid && free()); btn('torch', 'TORCH', 'f', false, () => free() && !G.hid); btn('crouch', 'CROUCH', 'z', false, () => free() && !G.hid);
-  btn('mobile', 'MOBILE', 'm', false, () => free() && mob.on); btn('cam', 'CAM', 'v', false, () => free() && G.hasCam && !G.hid); btn('drop', 'DROP', 'g', false, () => free() && !!G.carrying);
+  btn('mobile', 'MOBILE', 'm', false, () => free() && mob.on); btn('cam', 'CAM', 'v', false, () => free() && G.hasCam && !G.hid); btn('drop', 'USE', 'g', false, () => free() && !!G.carrying);
   btn('hint', 'HINT', 'h', false, () => free() && G.diff !== 'nightmare'); btn('notes', 'NOTES', 'j', false, () => free() && G.ch > 0); btn('pause', 'II', 'pause', false, () => !C.on && !G.reel); btn('skip', 'SKIP SCENE', 'x', false, () => C.on || !!G.reel);
   let sid = null, sx = 0, sy = 0; const looks = new Map(), R = 58, stop = () => { sid = null; TC.x = TC.y = 0; keys.shift = false; ring.hidden = true; };
   pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // no ghost click on whatever opens under the finger

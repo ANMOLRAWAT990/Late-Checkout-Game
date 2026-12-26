@@ -62,7 +62,7 @@ export function buildWorld(T) {
     scene.add(g); const c = ax === 'z' ? C(x - .06, x + .06, z - w / 2, z + w / 2) : C(x - w / 2, x + w / 2, z - .06, z + .06);
     return W.doors[id] = { id, x, z, ax, g, me, base, dir, c, open: false, ang: 0, target: 0, speed: 2, locked: true, shake: 0 };
   };
-  const q = Math.PI / 2;
+  W.makeDoor = door; const q = Math.PI / 2;
   door('r101', -1.16, -4.2, 'z', 1, q, 1, '101'); door('r102', -1.16, -13.2, 'z', 1, q, 1, '102'); door('r103', 1.16, -4.2, 'z', 1, q, -1, '103'); door('r104', 1.16, -13.2, 'z', 1, q, -1, '104');
   const slat = mat({ map: T.slats, alphaTest: .5, side: 2 }, false); door('cup', -1.16, -10.2, 'z', 1, q, -1, '', slat).locked = false; // cupboard door opens outwards
   door('front', 0, 7.06, 'x', 1.1, 0, 1, ''); W.doors.front.locked = false;

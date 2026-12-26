@@ -1,4 +1,4 @@
-// All sound effects are synthesised here. The score is in music.js.
+// Sound. Real recordings from snd/ and voices from voice/ first; every effect also has a synthesised version that plays until (or if) the file is missing.
 import { makeMusic } from './music.js';
 let ctx, master, wet, sfx, noiseB, brownB;
 const buf = {};
@@ -136,14 +136,26 @@ export function initAudio() {
   for (let c = 0; c < ch; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < d.length; i++) { const t = i / rs; y += (0.5 * Math.exp(-t * 1.2) + 0.05) * ((R() * 2 - 1) - y); d[i] = y * Math.exp(-t * 3.1); } }
   const conv = ctx.createConvolver(); conv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.55; wet.connect(conv); conv.connect(master);
 
-  A.ready = true; bakeAll(); const wake = () => { if (ctx.state !== 'running' && !held) ctx.resume(); }; for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true }); bed(); score = makeMusic(ctx, sfx, wet, noiseB); window.SCORE = score; setInterval(() => { musicTick(); if (ctx.state === 'running') score.tick(); }, 50);
+  A.ready = true; bakeAll(); loadReal(); const wake = () => { if (ctx.state !== 'running' && !held) ctx.resume(); }; for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true }); bed(); score = makeMusic(ctx, sfx, wet, noiseB); window.SCORE = score; setInterval(() => { musicTick(); if (ctx.state === 'running') score.tick(); }, 50);
 }
 
+// ---- recordings ----------------------------------------------------------
+const REAL = {'breath':['breath0'],'cackle':['cackle0'],'click':['click0'],'cough':['cough0','cough1','cough2'],'creak':['creak0','creak1','creak2','creak3'],'crow':['crow0','crow1'],'cry':['cry0','cry1'],'drip0':['drip0'],'drip1':['drip1'],'drip2':['drip2'],'drip3':['drip3'],'drop':['drop0'],'evil':['evil0'],'gbreath':['gbreath0','gbreath1'],'giggle':['giggle0','giggle1'],'glass':['glass0','glass1','glass2'],'grav0':['grav0'],'grav1':['grav1'],'grav2':['grav2'],'grav3':['grav3'],'grav4':['grav4'],'groan':['groan0','groan1'],'howl':['howl0'],'knock':['knock0','knock1','knock2'],'leaf0':['leaf0'],'leaf1':['leaf1'],'leaf2':['leaf2'],'leaf3':['leaf3'],'leaf4':['leaf4'],'pound':['pound0'],'pour':['pour0'],'scrape':['scrape0'],'slam':['slam0','slam1'],'snore':['snore0'],'squelch0':['squelch0'],'squelch1':['squelch1'],'squelch2':['squelch2'],'squelch3':['squelch3'],'step0':['step0'],'step1':['step1'],'step2':['step2'],'step3':['step3'],'step4':['step4'],'step5':['step5'],'thunder':['thunder0','thunder1','thunder2'],'tick':['tick0','tick1'],'tile0':['tile0'],'tile1':['tile1'],'tile2':['tile2'],'tile3':['tile3'],'tile4':['tile4'],'tired':['tired0'],'toll':['toll0'],'wade0':['wade0'],'wade1':['wade1'],'wade2':['wade2'],'wade3':['wade3'],'wail':['wail0','wail1'],'yowl':['yowl0','yowl1']}, LOOPS = {rain:4.2,roof:4.2,wind:4.7444,gale:4.2,crickets:4.2,fire:4.2,flies:4.2,alarm:2.4};
+// some sounds are better as a recording with the old synthesised body underneath
+const MIX = { slam: .7, pound: .8, drag: .8, screech: .8, gbreath: .45, thunder: .5 }, LVL = { step: .8, tile: .75, grav: .8, leaf: .8, tick: .55, click: .5, breath: .8, gbreath: 1.1, thunder: 1.2, knock: 1.05, scrape: .55, yowl: .5, alarm: .5 }, ALSO = { drag: 'scrape', screech: 'yowl' };
+const rec = {}, getting = {}; const fetchBuf = (key, url) => getting[key] ??= fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => { const p = ctx.decodeAudioData(a, y, n); p?.catch?.(n); })).then(b => rec[key] = b).catch(() => { rec[key] = null; });
+async function loadReal() { const all = [...new Set(Object.values(REAL).flat()), ...Object.keys(LOOPS).map(k => 'L_' + k)]; let i = 0; const go = async () => { while (i < all.length) { const k = all[i++]; await fetchBuf(k, 'snd/' + k + '.mp3'); if (k === 'L_rain' || k === 'L_wind' || k === 'L_roof') bedReal(); } }; for (let n = 0; n < 4; n++) go(); }
+const realOf = name => { const v = REAL[ALSO[name] || name]; if (!v) return null; const b = rec[v[Math.floor(R() * v.length)]] || rec[v[0]]; return b || null; };
+export const loops = () => Object.keys(LOOPS);
 // ---- playback -----------------------------------------------------------
 export function play(name, o = {}) {
-  if (name === 'breath' && o.rate < .8 && !o.muffle) name = 'gbreath';
+  if (name === 'breath' && o.rate < .8 && !o.muffle) name = 'gbreath'; if (name === 'breath' && (o.gain ?? 1) >= .9 && REAL.tired && R() < .5) name = 'tired';
+  if (ctx && !o.synth) { const lk = LOOPS[name] && o.loop && rec['L_' + name], r = lk || (name !== 'alarm' || !o.loop ? realOf(name) : null); if (r) { const base = name.replace(/\d$/, ''), real = playBuf(r, { ...o, gain: (o.gain ?? 1) * (LVL[ALSO[name] || base] ?? .9), loopLen: lk ? LOOPS[name] : 0 }); if (!MIX[name] || lk) return real; const syn = play(name, { ...o, synth: 1, gain: (o.gain ?? 1) * MIX[name] }); return { stop(t) { real.stop(t); syn.stop(t); }, move(p) { real.move(p); syn.move(p); }, gain(v) { real.gain(v); syn.gain(v); } }; } if (name === 'tired') name = 'breath'; }
   if (!ctx || !(buf[name] || bake(name))) return { stop() { }, move() { }, gain() { } };
-  const s = ctx.createBufferSource(); s.buffer = buf[name]; s.playbackRate.value = (o.rate || 1) * (o.vary ? 1 + (R() - .5) * o.vary : 1); s.loop = !!o.loop;
+  return playBuf(buf[name], o);
+}
+function playBuf(b, o) {
+  const s = ctx.createBufferSource(); s.buffer = b; if (o.loopLen) { s.loopStart = .1; s.loopEnd = .1 + o.loopLen; } s.playbackRate.value = (o.rate || 1) * (o.vary ? 1 + (R() - .5) * o.vary : 1); s.loop = !!o.loop;
   const g = ctx.createGain(); g.gain.value = o.gain ?? 1; s.connect(g); let out = g;
   if (o.muffle) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.muffle; g.connect(f); out = f; }
   let pan;
@@ -160,7 +172,18 @@ export function setListener(p, fx, fy, fz) {
   if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = fx; l.forwardY.value = fy; l.forwardZ.value = fz; }
   else { l.setPosition(p.x, p.y, p.z); l.setOrientation(fx, fy, fz, 0, 1, 0); }
 }
-export function voiceDur(id) { return voiceMap[id] ? voiceMap[id][1] : Math.max(1.2, LINES[id][1].length * .062); }
+// ---- recorded voices -----------------------------------------------------
+// fx: dry (your own head), near (in the room), phone, tape. The file for a line is fetched just before it is needed.
+let VO = {}, voiceVol = 0, talk = null; export const setVoices = m => { VO = m; }; export const setVoiceVolume = v => { voiceVol = v; if (!v) hush(); }; export const hasVoice = id => !!VO[id] && voiceVol > 0 && rec['v_' + id] !== null; export const voiceDur = id => VO[id] || 0;
+export const preVoice = ids => { if (ctx && voiceVol > 0) for (const i of ids) if (VO[i]) fetchBuf('v_' + i, 'voice/' + i + '.mp3'); };
+export const levelNow = () => { if (!talk) return 0; const a = talk.an, d = talk.d; a.getByteTimeDomainData(d); let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i] - 128)); return Math.min(1, m / 60); };
+export function speak(id, fx, o = {}) { // returns null when there is no recording, so the letters can blip instead
+  const b = rec['v_' + id]; if (!ctx || !b || !voiceVol) return null; hush(); const s = ctx.createBufferSource(), g = ctx.createGain(), an = ctx.createAnalyser(); s.buffer = b; an.fftSize = 256; g.gain.value = 1.15 * voiceVol; let n = s; const add = (t, f, q, gn) => { const k = ctx.createBiquadFilter(); k.type = t; k.frequency.value = f; if (q) k.Q.value = q; if (gn) k.gain.value = gn; n.connect(k); n = k; };
+  if (fx === 'phone') { add('highpass', 420, .7); add('lowpass', 2700, .8); add('peaking', 1500, 1, 7); } else if (fx === 'tape') { add('highpass', 180); add('lowpass', 4200); add('peaking', 1200, .8, 4); } else if (fx === 'dry') add('lowshelf', 200, 0, 2);
+  if (fx === 'phone' || fx === 'tape') { const w = ctx.createWaveShaper(), c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 2.2) * .8; } w.curve = c; n.connect(w); n = w; }
+  if (o.slow) s.playbackRate.value = .55 + o.slow * .45; n.connect(g); g.connect(an); let out = g; if (o.at) { const p = ctx.createPanner(); p.panningModel = PHONE ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 2.4; p.rolloffFactor = .7; setP(p, o.at); g.connect(p); out = p; } out.connect(master); const w = ctx.createGain(); w.gain.value = { dry: .07, near: .5, phone: .05, tape: .25 }[fx] ?? .1; out.connect(w); w.connect(wet); s.start(); talk = { s, g, an, d: new Uint8Array(256) }; const me = talk; s.onended = () => { if (talk === me) talk = null; }; return { dur: b.duration / s.playbackRate.value };
+}
+export function hush() { if (!talk) return; const k = talk; talk = null; try { k.g.gain.setTargetAtTime(0, ctx.currentTime, .025); k.s.stop(ctx.currentTime + .15); } catch (e) { } }
 // One short blip per letter, pitched per speaker. No recorded speech.
 const TONE = { ARJUN: [215, 'triangle'], YOUNG: [250, 'triangle'], BISHT: [128, 'square'], MEERA: [395, 'triangle'], COL: [108, 'square'], LEELA: [178, 'triangle'], NIKHIL: [240, 'square'], FARAH: [205, 'square'], OMKAR: [275, 'triangle'], KIRAN: [232, 'triangle'], DEV: [262, 'square'] };
 export function blip(who, fx) { if (!ctx) return; const [f, w] = TONE[who] || [200, 'triangle'], t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); let n = g; o.type = fx === 'phone' || fx === 'tape' ? 'square' : w; o.frequency.setValueAtTime(f * (.94 + R() * .14), t); o.frequency.exponentialRampToValueAtTime(f * .86, t + .05); const v = (w === 'square' ? .055 : .15) * (fx === 'near' ? .5 : 1); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(g); if (fx === 'phone' || fx === 'tape') { const h = ctx.createBiquadFilter(); h.type = 'bandpass'; h.frequency.value = 1500; h.Q.value = .8; g.connect(h); const k = ctx.createGain(); k.gain.value = 2.6; h.connect(k); n = k; } n.connect(master); const q = ctx.createGain(); q.gain.value = .18; n.connect(q); q.connect(wet); o.start(t); o.stop(t + .07); }
@@ -180,6 +203,8 @@ function bed() {
   for (const q of [622, 659, 932, 988, 1319, 1397]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = q; const v = ctx.createOscillator(); v.frequency.value = 5 + R() * 3; const vg = ctx.createGain(); vg.gain.value = 7; v.connect(vg); vg.connect(o.frequency); v.start(); const g = ctx.createGain(); g.gain.value = .12; o.connect(g); g.connect(tf); o.start(); }
   B.tension = tg;
 }
+// once the recordings arrive, real rain and wind replace the filtered noise
+function bedReal() { const put = (k, name, f) => { const b = rec['L_' + name]; if (!b || !B[k] || B[k].real) return; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOPS[name]; B[k].f.disconnect(); const g = ctx.createGain(); g.gain.value = f; if (k === 'wind') s.connect(g); else { const fl = B[k].f; s.connect(fl); fl.connect(g); } g.connect(B[k].g); B[k].real = 1; s.start(0, R() * 2); }; put('rain', 'rain', 1.3); put('rain2', 'roof', 1.1); put('wind', 'wind', 1.5); }
 const tgt = (p, v, t = .6) => p.setTargetAtTime(v, ctx.currentTime, t);
 export function setBed({ rain, hiss, wind, drone, tension, muffle }, t = .6) {
   if (!ctx) return;

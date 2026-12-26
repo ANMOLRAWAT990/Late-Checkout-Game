@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import JavaScriptObfuscator from 'javascript-obfuscator';
@@ -8,7 +8,10 @@ function obfuscateGameChunks() {
     name: 'obfuscate-game-chunks',
     apply: 'build',
     writeBundle(options, bundle) {
-      const assetsDir = resolve(options.dir || 'dist', 'assets');
+      const outDir = resolve(options.dir || 'dist');
+      const assetsDir = join(outDir, 'assets');
+      cpSync(resolve('snd'), join(outDir, 'snd'), { recursive: true });
+      cpSync(resolve('voice'), join(outDir, 'voice'), { recursive: true });
       const vendorFiles = new Set(
         Object.values(bundle)
           .filter((item) => item.type === 'chunk' && item.name === 'v')

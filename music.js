@@ -2,7 +2,7 @@
 // Tara's tune (T) is hidden in several of them, and only plays whole in her room.
 const hz = m => 440 * Math.pow(2, (m - 69) / 12), R = Math.random;
 const T = [65, 0, 69, 72, 0, 69, 67, 0, 70, 74, 0, 70, 69, 0, 65, 67, 0, 64, 65, 0, 0, 62, 0, 0]; // 3/4, F major leaning on D minor
-const TRIM = { menu: 2.0, pause: 1.5, road: 1.1, lobby: 1.5, hall: .85, r101: 1.6, r102: 1.6, r103: 2.2, r104: 1.4, past: 1.6 };
+const TRIM = { menu: 2.0, pause: 1.5, road: 1.1, lobby: 1.5, hall: .85, r101: 1.6, r102: 1.6, r103: 2.2, r104: 1.4, past: 1.6, up: 1.5, cel: 1.2, wood: 1.1, maze: 1.3 };
 export function makeMusic(ctx, out, wet, noise) {
   const G = {}, S = {}; let cur = '', level = 0, next = 0, last = '';
   const bus = k => G[k] || (G[k] = (() => { const g = ctx.createGain(), w = ctx.createGain(); g.gain.value = 0; w.gain.value = 1; const tr = ctx.createGain(); tr.gain.value = TRIM[k] || 1; g.connect(tr); tr.connect(out); tr.connect(w); w.connect(wet); return g; })());
@@ -22,6 +22,14 @@ export function makeMusic(ctx, out, wet, noise) {
   const pick = a => a[Math.floor(R() * a.length)];
   // step length in seconds, then what happens on step i at time t
   const P = {
+    // The second floor: a nursery music box that loses a note each time round, over a held chord
+    up: [.62, (i, t) => { const L = [74, 0, 77, 0, 76, 74, 0, 72, 0, 74, 0, 69, 0, 0, 0, 0], n = i % 32; if (n < 16 && L[n] && R() < .8) I.box(L[n], t + R() * .06, .055, -26); if (i % 16 === 0) I.pad([[38, 45, 53], [36, 43, 52], [34, 41, 50], [33, 40, 49]][(i / 16) % 4], t, 10, .035, 300, 9); if (n === 22) I.bow(pick([86, 85, 81]), t, 5, .009, -1); if (n === 27) I.air(t, 4, 700, .03); }],
+    // The cellar: timber, water and something breathing in 5s
+    cel: [.8, (i, t) => { if (i % 5 === 0) I.thud(t, .3, 38); if (i % 5 === 2 && R() < .5) I.thud(t, .12, 47); if (R() < .16) I.wood(t + R() * .4, pick([420, 610, 880]), .05); if (i % 20 === 0) I.pad([[26, 33, 38], [25, 32, 38], [27, 34, 39]][(i / 20) % 3], t, 16, .05, 190, 10); if (i % 20 === 13) I.horn(pick([38, 37, 41]), t, 3, .035); if (i % 20 === 7) I.bow(pick([50, 51, 56]), t, 6, .014, 1); }],
+    // The hill: wind, two notes calling to each other, and never the third
+    wood: [1.1, (i, t) => { if (i % 6 === 0) I.air(t, 6.5, pick([380, 520, 700]), .06); if (i % 12 === 2) I.horn(62, t, 2.4, .03); if (i % 12 === 5) I.horn(pick([57, 58]), t, 3, .03); if (i % 24 === 0) I.pad([[26, 38, 41], [24, 36, 41]][(i / 24) % 2], t, 24, .04, 260, 7); if (i % 24 === 17) I.bow(pick([77, 79, 80]), t, 7, .012, -2); if (R() < .05) I.piano(pick([50, 53, 57]), t, .06, 5); }],
+    // The long corridor: the lodge's own tune, played backwards
+    maze: [.9, (i, t) => { const n = i % 32, m = n < 24 ? T[23 - n] : 0; if (m) I.piano(m + (n % 3 ? 0 : 12), t + R() * .03, .055, 4); if (i % 8 === 0) I.pad([[33, 40, 46], [34, 41, 45], [31, 38, 44], [32, 39, 45]][(i / 8) % 4], t, 8, .035, 280, 12); if (i % 4 === 0) I.thud(t, .08, 44); if (n === 30) I.bow(84, t, 4, .009, 1); }],
     // Main menu: the start of Tara's tune, slow and a little flat, as if from a music box in another room
     menu: [.95, (i, t) => { const n = i % 32, m = n < 20 ? T[n] : 0; if (m && !(Math.floor(i / 32) % 3 === 2 && n > 11)) { I.box(m + 12, t + R() * .04, .06, -22); if (n % 4 === 0) I.piano(m, t, .05, 5); } if (i % 8 === 0) I.pad([[26, 38, 45], [22, 34, 41], [31, 38, 43], [21, 33, 40]][(i / 8) % 4], t, 8.2, .04, 330, 8); if (n === 24) I.bow(81, t, 6.5, .01, -1); if (n === 28) I.air(t, 5, 520, .05); }],
     // Pause: almost nothing. A held breath, a slow heart, one note now and then
