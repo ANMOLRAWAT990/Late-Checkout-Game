@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 
@@ -5,30 +7,40 @@ function obfuscateGameChunks() {
   return {
     name: 'obfuscate-game-chunks',
     apply: 'build',
-    renderChunk(code, chunk) {
-      if (chunk.name === 'v' || !chunk.fileName.endsWith('.js')) return null;
-      const result = JavaScriptObfuscator.obfuscate(code, {
-        compact: true,
-        controlFlowFlattening: false,
-        deadCodeInjection: false,
-        identifierNamesGenerator: 'hexadecimal',
-        numbersToExpressions: true,
-        renameGlobals: false,
-        renameProperties: false,
-        selfDefending: false,
-        simplify: true,
-        splitStrings: true,
-        splitStringsChunkLength: 8,
-        stringArray: true,
-        stringArrayCallsTransform: true,
-        stringArrayEncoding: ['base64'],
-        stringArrayRotate: true,
-        stringArrayShuffle: true,
-        stringArrayThreshold: 0.75,
-        target: 'browser',
-        unicodeEscapeSequence: false
-      });
-      return { code: result.getObfuscatedCode(), map: null };
+    writeBundle(options, bundle) {
+      const assetsDir = resolve(options.dir || 'dist', 'assets');
+      const vendorFiles = new Set(
+        Object.values(bundle)
+          .filter((item) => item.type === 'chunk' && item.name === 'v')
+          .map((item) => item.fileName.replace(/^assets\//, ''))
+      );
+      for (const file of readdirSync(assetsDir)) {
+        if (!file.endsWith('.js') || vendorFiles.has(file)) continue;
+        const full = join(assetsDir, file);
+        const code = readFileSync(full, 'utf8');
+        const result = JavaScriptObfuscator.obfuscate(code, {
+          compact: true,
+          controlFlowFlattening: false,
+          deadCodeInjection: false,
+          identifierNamesGenerator: 'hexadecimal',
+          numbersToExpressions: true,
+          renameGlobals: false,
+          renameProperties: false,
+          selfDefending: false,
+          simplify: true,
+          splitStrings: true,
+          splitStringsChunkLength: 8,
+          stringArray: true,
+          stringArrayCallsTransform: true,
+          stringArrayEncoding: ['base64'],
+          stringArrayRotate: true,
+          stringArrayShuffle: true,
+          stringArrayThreshold: 0.75,
+          target: 'browser',
+          unicodeEscapeSequence: false
+        });
+        writeFileSync(full, result.getObfuscatedCode(), 'utf8');
+      }
     }
   };
 }
