@@ -206,7 +206,7 @@ let held = false; export function suspend(p) { held = !!p; if (ctx) p ? ctx.susp
 
 // ---- menu and pause music. It has its own output, because pausing freezes everything in the main one.
 let mc, mg, ms, mode = '', offT = 0;
-function menuGain(t = .25) { if (mg) mg.gain.setTargetAtTime(mode ? A.vol * musVol * (mode === 'pause' ? .45 : .6) : 0, mc.currentTime, t); }
+function menuGain(t = .25) { if (mg) mg.gain.setTargetAtTime(mode ? A.vol * musVol * (mode === 'pause' ? .55 : .85) : 0, mc.currentTime, t); }
 export function menuMusic(name) { // 'menu', 'pause' or '' for silence
   if (!mc) {
     if (!name) return; try { mc = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
@@ -214,10 +214,11 @@ export function menuMusic(name) { // 'menu', 'pause' or '' for silence
     let y = 0; for (let i = 0; i < len; i++) { y += .3 * ((R() * 2 - 1) - y); d[i] = y * Math.exp(-i / sr * 3.2); }
     mg = mc.createGain(); mg.gain.value = 0; mg.connect(mc.destination); const cv = mc.createConvolver(), wt = mc.createGain(); cv.buffer = ir; wt.gain.value = .5; wt.connect(cv); cv.connect(mg); ms = makeMusic(mc, mg, wt, nb);
     setInterval(() => { if (mode && mc.state === 'running') ms.tick(); }, 60);
-    const wake = () => { if (mode && !document.hidden && mc.state !== 'running') mc.resume(); }; for (const e of ['pointerdown', 'touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true });
+    const wake = () => { if (mode && !document.hidden && mc.state !== 'running') mc.resume()?.then?.(() => { if (mode && mc.state === 'running') { ms.tick(); menuGain(.15); } })?.catch?.(() => { }); };
+    for (const e of ['pointerdown', 'mousedown', 'click', 'touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) mc.suspend(); else wake(); });
   }
   if (name === mode) return; mode = name; clearTimeout(offT);
-  if (name) { ms.set(name, 1); if (!document.hidden) mc.resume()?.catch?.(() => { }); menuGain(.5); } else { menuGain(.18); offT = setTimeout(() => { if (!mode) { ms.set('', 0); mc.suspend(); } }, 1100); }
+  if (name) { ms.set(name, 1); if (!document.hidden) mc.resume()?.then?.(() => { if (mode && mc.state === 'running') { ms.tick(); menuGain(.2); } })?.catch?.(() => { }); menuGain(.2); } else { menuGain(.18); offT = setTimeout(() => { if (!mode) { ms.set('', 0); mc.suspend(); } }, 1100); }
 }
 export const menuState = () => ({ mode, state: mc?.state, gain: mg?.gain.value });

@@ -2,7 +2,7 @@
 // Tara's tune (T) is hidden in several of them, and only plays whole in her room.
 const hz = m => 440 * Math.pow(2, (m - 69) / 12), R = Math.random;
 const T = [65, 0, 69, 72, 0, 69, 67, 0, 70, 74, 0, 70, 69, 0, 65, 67, 0, 64, 65, 0, 0, 62, 0, 0]; // 3/4, F major leaning on D minor
-const TRIM = { menu: 1.3, pause: 1.3, road: 1.1, lobby: 1.5, hall: .85, r101: 1.6, r102: 1.6, r103: 2.2, r104: 1.4, past: 1.6 };
+const TRIM = { menu: 2.0, pause: 1.5, road: 1.1, lobby: 1.5, hall: .85, r101: 1.6, r102: 1.6, r103: 2.2, r104: 1.4, past: 1.6 };
 export function makeMusic(ctx, out, wet, noise) {
   const G = {}, S = {}; let cur = '', level = 0, next = 0, last = '';
   const bus = k => G[k] || (G[k] = (() => { const g = ctx.createGain(), w = ctx.createGain(); g.gain.value = 0; w.gain.value = 1; const tr = ctx.createGain(); tr.gain.value = TRIM[k] || 1; g.connect(tr); tr.connect(out); tr.connect(w); w.connect(wet); return g; })());
@@ -41,6 +41,6 @@ export function makeMusic(ctx, out, wet, noise) {
   };
   const run = until => { if (!cur || !P[cur]) return; const [d, f] = P[cur]; to = bus(cur); S[cur] ??= 0; while (next < until) { f(S[cur]++, next); next += d; } };
   return { names: Object.keys(P),
-    set(name, lv) { const now = ctx.currentTime; if (name !== cur) { if (cur && G[cur]) G[cur].gain.setTargetAtTime(0, now, .9); cur = name; if (name) { bus(name).gain.cancelScheduledValues(now); next = now + .25; } level = -1; } if (cur && Math.abs(lv - level) > .02) { level = lv; bus(cur).gain.setTargetAtTime(lv, now, lv > .01 ? 1.1 : .35); } },
+    set(name, lv) { const now = ctx.currentTime; if (name !== cur) { if (cur && G[cur]) G[cur].gain.setTargetAtTime(0, now, .9); cur = name; if (name) { bus(name).gain.cancelScheduledValues(now); next = now + (name === 'menu' ? .04 : .25); } level = -1; } if (cur && Math.abs(lv - level) > .02) { level = lv; bus(cur).gain.setTargetAtTime(lv, now, lv > .01 ? (cur === 'menu' ? .25 : 1.1) : .35); } },
     tick() { if (next < ctx.currentTime - .5) next = ctx.currentTime + .05; if (level > .01) run(ctx.currentTime + .3); }, upto: run };
 }
