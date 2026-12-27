@@ -48,7 +48,9 @@ function obfuscateGameChunks() {
   };
 }
 
+// Vercel sets VERCEL_ENV to 'production' only for the live site
 export default defineConfig({
+  define: { __DEV_TOOLS__: JSON.stringify(process.env.VERCEL_ENV !== 'production') },
   publicDir: false,
   esbuild: {
     legalComments: 'none'

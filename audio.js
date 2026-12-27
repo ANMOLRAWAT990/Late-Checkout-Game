@@ -1,4 +1,5 @@
 // Sound. Real recordings from snd/ and voices from voice/ first; every effect also has a synthesised version that plays until (or if) the file is missing.
+import { DEV } from './tester.js';
 import { makeMusic } from './music.js';
 let ctx, master, wet, sfx, noiseB, brownB;
 const buf = {};
@@ -138,7 +139,7 @@ export function initAudio() {
   for (let c = 0; c < ch; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < d.length; i++) { const t = i / rs; y += (0.5 * Math.exp(-t * 1.2) + 0.05) * ((R() * 2 - 1) - y); d[i] = y * Math.exp(-t * 3.1); } }
   const conv = ctx.createConvolver(); conv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.55; wet.connect(conv); conv.connect(master);
 
-  A.ready = true; bakeAll(); loadReal(); const wake = () => { if (ctx.state !== 'running' && !held) ctx.resume(); }; for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true }); bed(); score = makeMusic(ctx, sfx, wet, noiseB); window.SCORE = score; setInterval(() => { musicTick(); if (ctx.state === 'running') score.tick(); }, 50);
+  A.ready = true; bakeAll(); loadReal(); const wake = () => { if (ctx.state !== 'running' && !held) ctx.resume(); }; for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true }); bed(); score = makeMusic(ctx, sfx, wet, noiseB); if (DEV) window.SCORE = score; setInterval(() => { musicTick(); if (ctx.state === 'running') score.tick(); }, 50);
 }
 
 // ---- recordings ----------------------------------------------------------

@@ -107,7 +107,7 @@ body.paused .hud,body.paused .dotmark,body.paused #pad{visibility:hidden!importa
 // small gaps in older browsers, and an honest message when one is too old
 if (!Array.prototype.at) Array.prototype.at = String.prototype.at = function (i) { return this[i < 0 ? this.length + i : i]; };
 if (!String.prototype.replaceAll) String.prototype.replaceAll = function (a, b) { return this.split(a).join(b); };
-(function () { function old(m) { if (window.LC) return; var e = document.getElementById('nogl'); e.hidden = false; e.textContent = m; document.getElementById('go').textContent = 'Cannot start here'; }
+(function () { function old(m) { if (window.__on) return; var e = document.getElementById('nogl'); e.hidden = false; e.textContent = m; document.getElementById('go').textContent = 'Cannot start here'; }
   var gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) { }
   if (!gl) { old('This browser cannot draw 3D graphics (WebGL 2). Update your phone or browser: iPhone needs iOS 15 or newer, Android needs an up-to-date Chrome. On a computer, turn on hardware acceleration.'); return; } var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
   window.addEventListener('error', function (e) { if (/\.js/.test(e.filename || '') || (e.target && e.target.tagName === 'SCRIPT')) old('The game could not start in this browser. Please update it, or open the page in Safari or Chrome.'); }, true);
