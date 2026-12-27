@@ -175,7 +175,9 @@ export function setListener(p, fx, fy, fz) {
 // ---- recorded voices -----------------------------------------------------
 // fx: dry (your own head), near (in the room), phone, tape. The file for a line is fetched just before it is needed.
 let VO = {}, voiceVol = 0, talk = null; export const setVoices = m => { VO = m; }; export const setVoiceVolume = v => { voiceVol = v; if (!v) hush(); }; export const hasVoice = id => !!VO[id] && voiceVol > 0 && rec['v_' + id] !== null; export const voiceDur = id => VO[id] || 0;
-export const preVoice = ids => { if (ctx && voiceVol > 0) for (const i of ids) if (VO[i]) fetchBuf('v_' + i, 'voice/' + i + '.mp3'); };
+// G1 and g1 are the same file on Windows, so the capital ones get a prefix
+const voiceFile = i => 'voice/' + (/^[A-Z]/.test(i) ? 'up_' : '') + i + '.mp3';
+export const preVoice = ids => { if (ctx && voiceVol > 0) for (const i of ids) if (VO[i]) fetchBuf('v_' + i, voiceFile(i)); };
 export const levelNow = () => { if (!talk) return 0; const a = talk.an, d = talk.d; a.getByteTimeDomainData(d); let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i] - 128)); return Math.min(1, m / 60); };
 export function speak(id, fx, o = {}) { // returns null when there is no recording, so the letters can blip instead
   const b = rec['v_' + id]; if (!ctx || !b || !voiceVol) return null; hush(); const s = ctx.createBufferSource(), g = ctx.createGain(), an = ctx.createAnalyser(); s.buffer = b; an.fftSize = 256; g.gain.value = 1.15 * voiceVol; let n = s; const add = (t, f, q, gn) => { const k = ctx.createBiquadFilter(); k.type = t; k.frequency.value = f; if (q) k.Q.value = q; if (gn) k.gain.value = gn; n.connect(k); n = k; };
