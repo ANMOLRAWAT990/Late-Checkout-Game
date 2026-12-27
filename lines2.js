@@ -2,7 +2,7 @@
 export const LINES2 = {
   // the clock stops
   A1: ['ARJUN', 'Five oh eight. It was five oh eight ten minutes ago.'], A2: ['ARJUN', 'The clock has stopped. The pendulum is gone. So is the minute hand.'], A3: ['ARJUN', 'He is running out of guests, so he has stopped the night. He is keeping it.'],
-  A4: ['ARJUN', 'This lodge has one floor. I walked around it. There are no stairs in this building.'], A5: ['ARJUN', 'There are stairs.'], A6: ['MEERA', 'I told them he had rooms for everybody. I kept adding rooms. I am sorry.'],
+  A4: ['ARJUN', 'This lodge has one floor. I walked around it. There are no stairs in this building.'], A5: ['ARJUN', 'There are stairs.'], A6: ['MEERA', 'I told them he had rooms for everybody. So he kept every room. I am sorry.'],
   // ch5 the stairs: Guddu, 1971
   G1: ['ARJUN', 'A second floor. New carpet. Lamps lit. It is warmer up here than downstairs.'], G2: ['ARJUN', 'These numbers start at two hundred. Whose rooms are these?'], G3: ['GUDDU', 'Are you playing?'],
   G4: ['ARJUN', 'That was a child.'], G5: ['ARJUN', 'Guddu, aged nine. Height marks on the wall, every month of 1971. They stop in June.'], G6: ['GUDDU', 'You have to count. Face the wall. No looking.'],

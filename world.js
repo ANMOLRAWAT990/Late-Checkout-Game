@@ -150,9 +150,9 @@ export function buildWorld(T) {
 
   // --- things that move or appear
   p.sheets = []; for (let i = 0; i < 7; i++) { const g = new THREE.PlaneGeometry(1.0, 2.0, 5, 8); const s = D(g, M.sheet, (i % 2 ? .5 : -.5), 1.6, -12.2 + i * 1.5); s.visible = false; s.userData.b = g.attributes.position.array.slice(); p.sheets.push(s); }
-  const suit = (a, b) => mat({ map: T.case(a, b) }); W.caseMat = [suit('#4a2f1c', '#2a180e'), suit('#33291f', '#5a4326'), suit('#3a1d1d', '#1d0f0c'), suit('#2c3230', '#4f4430')];
+  const suit = (a, b) => mat({ map: T.case(a, b) }); W.caseMat = [suit('#4a2f1c', '#2a180e'), suit('#33291f', '#5a4326'), suit('#3a1d1d', '#1d0f0c'), suit('#2c3230', '#4f4430'), suit('#17171b', '#4a4a52'), suit('#4c4030', '#231c14'), suit('#24303a', '#10161c')]; // 0 Tara, 1 Suryansh, 2 Rohan, 3 you, 4 Anmol, 5 and 6 everybody else
   { const f = () => [p.stray, p.caseM, p.handM, p.rain, p.sky, p.jeep, ...p.sheets].forEach(o => { o.userData.free = true; }); setTimeout(f, 0); }
-  p.stray = D(boxG(.66, .46, .2), W.caseMat[1], .75, .23, -20.8); p.stray.rotation.y = .3; p.stray.visible = false;
+  p.stray = D(boxG(.66, .46, .2), W.caseMat[3], .75, .23, -20.8); p.stray.rotation.y = .3; p.stray.visible = false;
   p.caseM = new THREE.Group(); p.caseM.visible = false; scene.add(p.caseM); D(boxG(.62, .44, .19), W.caseMat[0], 0, .22, 0, p.caseM); D(new THREE.PlaneGeometry(.2, .1), mat({ map: T.tag }), .05, .28, .1, p.caseM); p.caseM.position.set(-1.25, 0, 2.2);
 
   // --- blood: a little, mostly dry
