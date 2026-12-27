@@ -57,6 +57,19 @@ export const LINES2 = {
   L13: ['PORTER', 'Everybody was waiting. I only came because everybody was waiting.'], L14: ['PORTER', 'If they all go home, what am I for?'], L15: ['ARJUN', 'One more turn. Come on. Come on.'], L16: ['ARJUN', 'It is going. It is ticking.'],
   L17: ['KIRAN', 'Three minutes past three. I looked at my watch, because I wanted somebody to know.'], L18: ['DEV', 'Ten to three. You can write that I did not run.'], L19: ['KIRAN', 'Go and get her. We will wait by the door.'], L20: ['ARJUN', 'Tara. I am coming.'],
   C31: ['ARJUN', 'Glass bottles. If I throw one, it will go and look.'], C32: ['ARJUN', 'Four fifteen. That is when the hill came down. The tea whistle had just gone.'],
+  // who is who: the calls and thoughts that tie the floors together
+  Z1: ['KIRAN', 'It is Suryansh. Do not hang up. You have walked into his half of the house.'], Z2: ['ARJUN', 'This building only has one floor.'],
+  Z3: ['KIRAN', 'Yours does. This part is his. It is where he keeps everybody he ever took, from every year. That is why the carpet looks new.'], Z4: ['ARJUN', 'You had my job in 1996. How can you be up here?'],
+  Z5: ['KIRAN', 'Because he took me too. Rohan as well. We are shut in his luggage, and I still have my phone. Send the others home, one at a time. He hid the pieces of the clock with them.'],
+  Z6: ['ARJUN', 'That was his mother. She is not the Porter. She grabbed me because I was walking where her son should be.'],
+  Z8: ['KIRAN', 'Listen. The one on your floor is him. It is an old shape of his, from before he had a face. He left it up here when he got a better one.'],
+  Z9: ['ARJUN', 'So the thing on this floor and the Porter downstairs are the same. This is what he looked like in 1979.'],
+  Z10: ['MEERA', 'There was an old file in my desk. A photographer, always complaining about a tall guest. When everybody was crying I needed a porter. So I gave them him.'],
+  Z11: ['ARJUN', 'She took him out of a complaint file. She gave him a coat and a name, and he came to work.'],
+  Z19: ['ARJUN', 'He did not kill Guddu, or the bride. People here did that, by not listening. He only came afterwards, and never let them leave.'],
+  Z12: ['ARJUN', 'First it could only listen. That is the thing crawling about out there. Later it learned to walk. Then Tara gave it a coat.'],
+  Z13: ['ARJUN', 'It is him again. Out here he uses the voice of whoever you are missing.'],
+  Z15: ['MUM', 'There you are! No. No, you are not my Guddu.'], Z16: ['KAVITA', 'You are not him. Sit down. We will wait together.'], Z17: ['MA', 'There. Now you are home, beta.'],
   S1: ['ARJUN', 'I have been gone for hours. The clock says one minute.'], S2: ['ARJUN', 'Tara. A man was coming. His name was Harish. You were not lying to them. You just did not know.'], S3: ['MEERA', 'There was a man? Really?'],
 };
-export const CAST2 = { GUDDU: 'Guddu, aged nine, 1971', KAVITA: 'Kavita, the bride, 1983', DSOUZA: 'Mr D\'Souza, photographer, 1979', BISHTSR: 'The owner\'s father, 1983', MANGAL: 'Mangal, labourer, 1962', DEVI: 'Devi, labourer, 1962', BIRJU: 'Birju, labourer, 1962', HARISH: 'Harish, roads office, 1995', MA: 'Ma', PORTER: 'The Porter' };
+export const CAST2 = { MUM: 'Guddu\'s mother, 1971', GUDDU: 'Guddu, aged nine, 1971', KAVITA: 'Kavita, the bride, 1983', DSOUZA: 'Mr D\'Souza, photographer, 1979', BISHTSR: 'The owner\'s father, 1983', MANGAL: 'Mangal, labourer, 1962', DEVI: 'Devi, labourer, 1962', BIRJU: 'Birju, labourer, 1962', HARISH: 'Harish, roads office, 1995', MA: 'Ma?', PORTER: 'The Porter' };
