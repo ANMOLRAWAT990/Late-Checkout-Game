@@ -9,6 +9,7 @@ export const LINES3 = {
   P6: ['ARJUN', 'It is not the hills, Ma.'],
   P7: ['ARJUN', 'That is everything. I should go, before Ma asks me where.'],
   P8: ['ARJUN', 'Ma changes the flowers every week. Tara would have hated that photograph.'],
+  P9: ['ARJUN', 'August 1998. Ma has drawn a ring round the seventeenth. She does it every year.'],
   N1: ['AMMA', 'Where are you going at this hour, beta? In this rain?'],
   N2: ['AMMA', 'Not the hills. Tell me it is not the hills.'],
   N3: ['AMMA', 'Then take your coat. It is cold, wherever it is that you are not going.'],
