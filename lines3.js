@@ -66,5 +66,12 @@ export const LINES3 = {
   U3: ['MEERA', 'And if I ring one night, and you are too tired to talk, that is all right. I only like knowing that somebody is there.'],
   U4: ['MEERA', 'That is all. Drive slowly. The view is on your left. Look at it once, for me.'],
   U5: ['ARJUN', 'I am looking.'],
+  // between the floors: where the stairs go, and where they do not
+  X1: ['ARJUN', 'These are the stairs I came up. The lobby should be at the bottom.'],
+  X2: ['ARJUN', 'Ground floor. The lobby should be behind this door. There is only earth.'],
+  X3: ['ARJUN', 'And the stairs keep going down.'],
+  X4: ['ARJUN', 'That tunnel came out on the hill, above the lodge. I still have to get back to the lobby.'],
+  X5: ['ARJUN', 'The front door of the lodge. With no lodge around it.'],
+  X6: ['ARJUN', 'The lobby. The real one. And the stairs have gone.'],
 };
 export const CAST3 = { AMMA: 'Ma', PUMP: 'The man at the petrol pump' };
