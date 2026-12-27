@@ -1,7 +1,8 @@
-Recorded sounds, all public domain (CC0), from freesound.org by way of the ESC-50 collection. Cut, faded and in places slowed down for this game.
+Recorded sounds from freesound.org by way of the ESC-50 collection. All are public domain (CC0) except the one marked CC BY. Cut, faded and in places slowed down for this game.
 
+Man breathing.wav by jason130178, licensed CC BY (Attribution). Changed: cut into short breaths, cleaned and slowed a little. Your own gasps and panting: http://www.freesound.org/people/jason130178/sounds/210000/
+female deep breathing.aif by Walter_Odington: http://www.freesound.org/people/Walter_Odington/sounds/18631/
 Footsteps in Factory Hall on Wood and Concrete.wav by RutgerMuller: http://www.freesound.org/people/RutgerMuller/sounds/155858/
-breath.wav by UncleSigmund: http://www.freesound.org/people/UncleSigmund/sounds/30709/
 Wet Footsteps in Small Shower Cabin.wav by RutgerMuller: http://www.freesound.org/people/RutgerMuller/sounds/51147/
 door hinge squeak creak o,c.aiff by kyles: http://www.freesound.org/people/kyles/sounds/51805/
 door hinge squeak creak o,c.aiff by kyles: http://www.freesound.org/people/kyles/sounds/51805/
@@ -19,7 +20,6 @@ tos6(16.01.2009).ogg by aneolus: http://www.freesound.org/people/aneolus/sounds/
 Dock,Wood,Creak,Water,Laping.wav by Filipe Chagas: http://www.freesound.org/people/Filipe%20Chagas/sounds/91912/
 kast_extreem_kraken.mp3 by stijnjobse: http://www.freesound.org/people/stijnjobse/sounds/103401/
 momoscas 1.flac by galeku: http://www.freesound.org/people/galeku/sounds/104761/
-Frightened Breathing.aiff by nickrave: http://www.freesound.org/people/nickrave/sounds/112557/
 winter wind 01a.aiff by klangfabrik: http://www.freesound.org/people/klangfabrik/sounds/117504/
 Wind up clock with twin bell alarm by AngryAdam: http://www.freesound.org/people/AngryAdam/sounds/131943/
 Door Knock - with urgency.wav by FreqMan: http://www.freesound.org/people/FreqMan/sounds/144510/
