@@ -42,7 +42,7 @@ export const LINES3 = {
   // the owner, while you are upstairs
   W1: ['BISHT', 'Caretaker? What time do you have? Every clock in my house has stopped at eight minutes past five.'],
   W2: ['ARJUN', 'I am upstairs. I have just come out of room 204.'],
-  W3: ['BISHT', 'There is no upstairs.'],
+  W3: ['BISHT', 'There is no upstairs. My father pulled it down in nineteen eighty-four.'],
   W4: ['ARJUN', 'There was a boy here called Guddu. Your family wrote that he ran away.'],
   W5: ['BISHT', 'Who told you that name? Nobody alive knows that name.'],
   W6: ['BISHT', 'You have found the bride. I was there that night. My father made me carry her suitcase down, so that it would look as if she had left.'],
