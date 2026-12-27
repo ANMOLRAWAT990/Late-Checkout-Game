@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { REG, mat, boxG } from './world.js';
 import { G, P, W, Po, J, T, V3, Lt, C, HIDES, keys, wait, until, tween, item, play, setBed, shake, fearUp, flicker, los, inView, jump, caught, ghosts, makeGhoul, face, fwd, whisperName, toast, setDoor, chaseMusic, mob, region, camera, porterOff, placePorter, speaking, diff, clamp, lerp, rand, pick, habit, S as LS } from './game.js';
-const M = W.mats, q = Math.PI / 2, col0 = W.col, lampHome = ['desk', 'lobby', 'hallA', 'hallB'].map(k => [Lt[k], Lt[k].position.clone(), Lt[k].color.getHex(), Lt[k].distance]);
+const M = W.mats, q = Math.PI / 2, col0 = W.col, lampHome = ['desk', 'lobby', 'hallA', 'hallB'].map(k => [Lt[k], ...Lt[k].home]);
 export const floors = {}; const ticks = new Set(); export const onDeep = f => { ticks.add(f); return () => ticks.delete(f); };
 
 // ---- building --------------------------------------------------------------
@@ -88,6 +88,7 @@ export class Foe {
   sees() { if (G.hid || G.dead || this.blind) return false; const d = this.d(), lit = G.torch && G.torchOK && !G.camUp, r = (lit ? this.sight : this.sight * .5) * (P.crouch ? .6 : 1) * (this.st === 'chase' ? 1.7 : 1) * diff.ear; if (d > r || !los(this.x, this.z, P.x, P.z)) return false; const a = Math.atan2(P.x - this.x, P.z - this.z) - this.yaw; return d < 1.3 || Math.cos(a) > (this.st === 'chase' ? -1 : .1); }
   hears(dt) { if (G.dead) return 0; const d = this.d(), n = P.running ? 11 : P.moving ? (P.crouch ? 1.1 : 4.6) : 0; return (d < n * this.ear * diff.ear && !G.hid) || (G.hid && d < 1.5 && !G.breathing && this.st === 'sniff'); }
   tick(dt) {
+    if (G.safe && this.st !== 'script' && this.st !== 'off') { if (this.st === 'chase') { chaseMusic(0); this.st = 'roam'; this.way = spotNear(this.F, 8, 40); this.path = null; } this.sus = 0; if (this.d() < 3) { this.m.g.visible = false; return; } }
     if (G.grace > G.t && this.st !== 'script') { this.m.g.visible = false; return; }
     if (this.st === 'off' || C.on || G.dead) { if (this.st !== 'off' && (C.on || G.dead)) this.m.g.visible = false; return; } this.m.g.visible = !this.inv; if (this.st === 'script') { this.script?.(dt); this.show(dt); return; } this.t += dt; this.v = 0; const d = this.d(), F = this.F;
     if (this.mode === 'angel') { if (this.rest > 0) { this.rest -= dt; this.m.g.visible = false; G.fearT *= .98; if (this.rest <= 0) { this.eye = 0; this.spawn(9); } return; } const s = inView(this.x, this.z, 1.3) && (torchish(this) || d < 4); this.eye = clamp((this.eye || 0) + (s && d < 9 && los(this.x, this.z, P.x, P.z) ? dt : -dt * .15), 0, 99); if (this.eye > 5 + diff.mean * 1.5 && !G.lock) { this.rest = 14 - diff.mean * 3; this.m.g.visible = false; play('wail', { at: { x: this.x, y: 1.5, z: this.z }, gain: 1.2, rate: .8 }); flicker(1); G.torchF = .5; play('pop', { gain: .8 }); fearUp(.6); return this.onRest?.(); } if (!s && !G.lock && !G.hid) { this.go(P.x, P.z, (this.sp + Math.min(1.6, this.t * .02)) * diff.sp, dt); if (!this.was && d < 7) play('crack', { at: { x: this.x, y: 1.5, z: this.z }, gain: .9 }); this.was = 1; } else { if (this.was && s) { this.pose = (this.pose || 0) + 1; if (d < 5) { play('low', { gain: .6 }); fearUp(.8); } } this.was = 0; } G.fearT = Math.max(G.fearT * .98, clamp(1 - d / 11, 0, 1) * .85); if (d < this.reach && !G.lock) return this.grab(); this.show(dt); return; }
@@ -104,6 +105,7 @@ export class Foe {
   show(dt) { const m = this.m, t = G.t; m.g.position.set(this.x, 0, this.z); m.g.rotation.y = this.yaw; if (this.anim) return this.anim(this, dt, t); this.ph = (this.ph || 0) + (this.v || 0) * dt * 2.9; const run = this.st === 'chase', s = Math.sin(this.ph), k = Math.min(1, (this.v || 0) / 1.2) * (run ? .85 : .42); if (m.crawl && this.crawl) { m.crawl(this.ph * .9, 1.6); return; } if (m.aRest) { if (this.was2 !== run) { this.was2 = run; m.aRest(run ? 'reach' : 'stand'); } m.idle(t, run ? 2 : .6); m.lL.a.rotation.x = -.16 + s * k; m.lR.a.rotation.x = -.16 - s * k; m.lL.e.rotation.x = .32 + Math.max(0, -Math.cos(this.ph)) * k; m.lR.e.rotation.x = .32 + Math.max(0, Math.cos(this.ph)) * k; if (!run) { m.aL.a.rotation.x = .12 - s * k * .5; m.aR.a.rotation.x = .12 + s * k * .5; } m.jaw?.(run ? .6 + Math.sin(t * 13) * .3 : 0); } else if (m.lL?.l) { m.lL.l.rotation.x = s * k; m.lR.l.rotation.x = -s * k; m.aL.a.rotation.x = run ? -1.4 : -s * k; m.aR.a.rotation.x = run ? -1.5 : s * k; } }
 }
 const torchish = f => (G.torch && G.torchOK) || G.camUp || f.F.lamps.some(l => l.on && Math.hypot(l.x - f.x, l.z - f.z) < 5);
+G.foeNear = () => { let b = null; if (G.deep && !(G.grace > G.t)) for (const f of foes) { if (f.F !== G.deep || f.st === 'off' || f.st === 'script' || f.rest > 0) continue; const d = f.d(); if (!b || d < b.d) b = { f, d }; } return b; };
 export const loud = (x, z, v = 1) => { for (const f of foes) if (f.F === G.deep) f.hear(x, z, v); };
 export const foesOff = () => { for (const f of [...foes]) f.kill(); };
 // the Porter himself, walking where the lodge's own corridor rules do not reach
@@ -131,7 +133,7 @@ export const DS = {
   knock3() { const p = spotNear(G.deep, 2.5, 7, { los: false }); if (!p) return false; for (let i = 0; i < 3; i++) play('knock', { at: { x: p.x, y: 1.3, z: p.z }, gain: 1.9, delay: i * .7 }); fearUp(.6); },
   groan() { play('groan', { at: { x: P.x + rand(-5, 5), y: 2.6, z: P.z + rand(-5, 5) }, gain: 1.8, rate: .7 }); shake(.15); fearUp(.35); },
   breathing() { G.warp = G.t + 6; play('low', { gain: .5 }); play('gbreath', { gain: .5, rate: .5 }); fearUp(.6); },
-  sms() { return LS.sms(); }, follow() { G.follow = 14; G.followStop = 0; },
+  sms() { return G.deepText?.(); }, follow() { G.follow = 14; G.followStop = 0; },
 };
 // in a hiding place, now and then, you are not alone
 export async function notAlone() { if (!G.hid || !can('alone', diff.mean) || C.on) return; const h = G.hid; play('gbreath', { gain: 1.1, rate: .9 }); fearUp(.9); toast('Something is breathing in here with you.', 3); await wait(2.2); if (G.hid === h && ![...foes].some(f => f.st === 'sniff')) { const n = document.getElementById('whis'); whisperName({ gain: 1.5 }); } }
