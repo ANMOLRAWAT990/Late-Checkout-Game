@@ -157,11 +157,8 @@ export const LINES = {
   ea2: ['ARJUN', 'Don\'t sit down. Listen to me. I was the caretaker last year. Don\'t write your name in the...'],
   eb1: ['BISHT', "No, no. You don't understand. I'm the owner."],
   eb2: ['BISHT', "Hello? It's me, Anmol. I am still in the lodge. The door won't open. Are you sending someone?"],
-  eb3: ['ARJUN', "I'm sending a man up."],
   ec1: ['ARJUN', 'Everyone has gone home. Nobody is waiting for you now.'],
   ec2: ['ARJUN', 'She sent for you to help them. You got here. It\'s all right.'],
-  ec3: ['ARJUN', "Ma? No, nothing's wrong. I need to tell you something about the phone call."],
-  ec4: ['ARJUN', 'Both of them.'],
   // Reactive lines
   r1: ['ARJUN', "Standing still isn't a plan."],
   r2: ['ARJUN', 'Still a hill.'],

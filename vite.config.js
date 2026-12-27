@@ -26,19 +26,14 @@ function obfuscateGameChunks() {
           controlFlowFlattening: false,
           deadCodeInjection: false,
           identifierNamesGenerator: 'hexadecimal',
-          numbersToExpressions: true,
+          numbersToExpressions: false,
           renameGlobals: false,
           renameProperties: false,
           selfDefending: false,
           simplify: true,
-          splitStrings: true,
-          splitStringsChunkLength: 8,
-          stringArray: true,
-          stringArrayCallsTransform: true,
-          stringArrayEncoding: ['base64'],
-          stringArrayRotate: true,
-          stringArrayShuffle: true,
-          stringArrayThreshold: 0.75,
+          // names stay scrambled; hiding every text and number as well made the game loop twice as slow
+          splitStrings: false,
+          stringArray: false,
           target: 'browser',
           unicodeEscapeSequence: false
         });
@@ -48,8 +43,11 @@ function obfuscateGameChunks() {
   };
 }
 
+// Vercel sets VERCEL_ENV to 'production' only for the live site
 export default defineConfig({
+  define: { __DEV_TOOLS__: JSON.stringify(process.env.VERCEL_ENV !== 'production') },
   publicDir: false,
+  worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'assets/w-[hash].js' } } },
   esbuild: {
     legalComments: 'none'
   },
