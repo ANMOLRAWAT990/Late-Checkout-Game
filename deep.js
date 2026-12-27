@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { REG, mat, boxG } from './world.js';
 import { G, P, W, Po, J, T, V3, Lt, C, HIDES, keys, wait, until, tween, item, play, setBed, shake, fearUp, flicker, los, inView, jump, caught, ghosts, makeGhoul, face, fwd, whisperName, toast, setDoor, chaseMusic, mob, region, camera, porterOff, placePorter, speaking, diff, clamp, lerp, rand, pick, habit, S as LS } from './game.js';
-const M = W.mats, q = Math.PI / 2, col0 = W.col, lampHome = ['desk', 'lobby', 'hallA', 'hallB'].map(k => [Lt[k], Lt[k].position.clone(), Lt[k].color.getHex(), Lt[k].distance]);
+const M = W.mats, q = Math.PI / 2, col0 = W.col, lampHome = ['desk', 'lobby', 'hallA', 'hallB'].map(k => [Lt[k], ...Lt[k].home]);
 export const floors = {}; const ticks = new Set(); export const onDeep = f => { ticks.add(f); return () => ticks.delete(f); };
 
 // ---- building --------------------------------------------------------------
