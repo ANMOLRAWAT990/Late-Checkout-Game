@@ -12,6 +12,7 @@ function obfuscateGameChunks() {
       const assetsDir = join(outDir, 'assets');
       cpSync(resolve('snd'), join(outDir, 'snd'), { recursive: true });
       cpSync(resolve('voice'), join(outDir, 'voice'), { recursive: true });
+      cpSync(resolve('models'), join(outDir, 'models'), { recursive: true });
       const vendorFiles = new Set(
         Object.values(bundle)
           .filter((item) => item.type === 'chunk' && item.name === 'v')

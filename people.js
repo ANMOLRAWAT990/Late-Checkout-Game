@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { mat, boxG } from './world.js';
 import { dress } from './bodies.js';
+import { oldShapes, wear } from './models.js';
 const cyl = (a, b, h, n = 7) => new THREE.CylinderGeometry(a, b, h, n);
 const add = (p, g, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
 const grp = (p, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
@@ -54,10 +55,10 @@ export function makePorter(W) {
     else { J.aR.a.rotation.set(.35, 0, .16); J.aR.e.rotation.x = -.12; J.dragged.rotation.y = s * .06; }
   };
   const pose0 = J.pose; J.duck = 0; J.pose = (dt, sp, mode, t) => { pose0(dt, sp, mode, t); if (J.duck > .01 && mode !== 'catch') { J.torso.rotation.x += .62 * J.duck; J.hips.position.y -= .2 * J.duck; J.stack.rotation.x -= .3 * J.duck; } };
-  J.pose(0, 0, 'stand', 0); return J;
+  J.pose(0, 0, 'stand', 0); return wear(oldShapes(J, [...J.eyes, ...vd.children]), 'porter', 'porter', { fix: 'porter' });
 }
 
-export function makePerson(W, o = {}) { // o: head texture, top, bottom, h, umbrella, dress
+export function makePerson(W, o = {}) { // o: model (its file in models/), tint, and for the shapes used until it loads: head texture, top, bottom, h, umbrella, dress
   const T = W.T, g = new THREE.Group(), top = mat({ map: T.cloth(...(o.top || ['#3a3a34', '#161612'])) }), bot = mat({ map: T.cloth(...(o.bot || ['#26241f', '#0d0c0a'])) }), sk = mat({ color: o.skin || 0x7d7866 }), J = { g };
   const b = J.body = grp(g, 0, .92, 0); add(b, new THREE.CylinderGeometry(.2, .15, .56, 8).scale(1, 1, .6), top, 0, .28, 0); add(b, new THREE.CylinderGeometry(.09, .2, .09, 8).scale(1, 1, .6), top, 0, .6, 0); add(b, cyl(.045, .05, .1, 6), sk, 0, .67, 0);
   const hd = J.head = grp(b, 0, .83, .01); add(hd, new THREE.SphereGeometry(.125, 14, 10).scale(.92, 1.18, 1), mat({ map: o.head || T.hDead, color: o.head === T.hLive || o.head === T.hArj ? 0x9a9a9a : 0xffffff, emissive: o.em ?? 0x040404 }), 0, 0, 0); if (o.hair) { const hm = mat({ color: o.hairC || 0x090706, side: 2 }); add(hd, new THREE.SphereGeometry(.136, 10, 7, 0, 6.3, 0, 1.25).scale(1, 1.15, 1.05), hm, 0, .01, -.012); for (let i = 0; i < 9; i++) { const a = 3.5 + i * .3 - 1.55 + 1.2; add(hd, new THREE.PlaneGeometry(.07, .46), hm, Math.cos(a + 1.4) * .115, -.16, -Math.abs(Math.sin(a + 1.4)) * .1 - .01, .05, i * .4, 0); } }
@@ -72,13 +73,15 @@ export function makePerson(W, o = {}) { // o: head texture, top, bottom, h, umbr
   if (o.tie) add(b, boxG(.045, .3, .012), mat({ color: o.tie }), 0, .4, .115, -.05); if (o.medals) for (let i = 0; i < 4; i++) add(b, boxG(.022, .04, .01), i % 2 ? W.mats.brass : mat({ color: 0x7a1a14 }), .05 + i * .027, .45, .112);
   if (o.collar) for (const s of [-1, 1]) add(b, boxG(.07, .05, .02), mat({ color: o.collar }), s * .045, .6, .075, .5, 0, s * .5);
   if (o.badge) add(b, boxG(.07, .03, .01), W.mats.brass, -.08, .47, .115);
+  oldShapes(J);
   if (o.umbrella) { const u = J.umb = grp(J.aR.e, 0, -.34, .02); add(u, cyl(.01, .01, .9, 5), mat({ color: 0x0b0b0b }), 0, .4, 0); add(u, new THREE.ConeGeometry(.62, .24, 9, 1, true), mat({ color: 0x0c0d10, side: 2 }), 0, .9, 0); J.aR.a.rotation.x = -.9; J.aR.e.rotation.x = -1.2; u.rotation.x = 2.1; const c = grp(J.aL.e, 0, -.42, 0); add(c, boxG(.22, .3, .12), mat({ color: 0x6a1a14 }), 0, -.12, 0); }
   J.sit = () => { for (const l of [J.lL, J.lR]) { l.l.rotation.x = -1.5; l.k.rotation.x = 1.45; } g.children.forEach(() => 0); };
   J.sitFloor = () => { for (const l of [J.lL, J.lR]) { l.l.rotation.x = -1.52; l.k.rotation.x = .12; } J.lR.l.rotation.x = -1.9; J.lR.k.rotation.x = 1.1; }; J.sitStep = () => { for (const l of [J.lL, J.lR]) { l.l.rotation.x = -1.85; l.k.rotation.x = 1.75; } };
   J.reach = (a = -1.5) => { for (const k of [J.aL, J.aR]) { k.a.rotation.x = a; k.e.rotation.x = -.15; } };
-  g.scale.setScalar(o.h || 1); g.visible = false; g.userData.free = true; W.scene.add(g); return J;
+  g.scale.setScalar(o.h || 1); g.visible = false; g.userData.free = true; W.scene.add(g); return o.model ? wear(J, 'person', o.model, o) : J;
 }
 
+const BODY = { mother: 'guddus_mother_1971', tall: 'the_tall_guest', listener: 'the_listener', caller: 'the_caller', dancer: 'the_dancer', hanged: 'the_hanged_man', half: 'the_mud_man' };
 // The dead as the hill left them: too long, bent wrong, never quite still.
 export function makeGhoul(W, o = {}) {
   const T = W.T, g = new THREE.Group(), sk = mat({ map: T.flesh, color: o.tint || 0xb0aca0 }), rag = mat({ map: T.cloth('#4c4a42', '#16120d'), side: 2 }), J = { g, hh: 1.74, skin: sk, rags: [] }, nail = mat({ color: 0x14100c });
@@ -94,5 +97,5 @@ export function makeGhoul(W, o = {}) {
   J.reach = a => J.aRest(a ? 'reach' : 'stand'); J.sit = () => { }; J.jaw = k => hd.scale.set(1 - k * .08, 1 + k * .42, 1);
   J.idle = (t, k = 1) => { const n = Math.sin(t * 1.3) * .03, tw = Math.sin(t * 47) * Math.pow(Math.max(0, Math.sin(t * 1.9 + Math.sin(t * .7) * 3)), 14); hd.rotation.set(tw * .5, tw * .7, n + tw * .8 * k); ch.rotation.z = -.06 + n; J.aL.h.rotation.x = tw * 1.2; J.aR.e.rotation.x = -.25 + n * 2 + tw * .5; };
   J.crawl = (t, sp2) => { const w = t * sp2; hips.position.y = .42; hips.rotation.set(1.42, 0, Math.sin(w) * .12); sp.rotation.set(-.12, 0, Math.sin(w) * .16); ch.rotation.set(-.25, 0, -Math.sin(w) * .12); nk.rotation.set(-1.05, 0, Math.sin(w * .5) * .5); for (const s of [-1, 1]) { const A = s < 0 ? J.aL : J.aR, G = s < 0 ? J.lL : J.lR, c = Math.sin(w + (s < 0 ? 0 : 3.14)), c2 = Math.sin(w + (s < 0 ? 3.14 : 0)); A.a.rotation.set(-1.5 + c * .7, 0, s * .95); A.e.rotation.set(-.2 - Math.max(0, c) * .7, 0, s * -.95); G.a.rotation.set(-1.75 + c2 * .5, 0, s * .8); G.e.rotation.set(1.75, 0, 0); } };
-  J.aRest('stand'); if (o.kind) dress(J, o.kind, W); g.visible = false; g.userData.free = true; W.scene.add(g); return J;
+  J.aRest('stand'); J.kind = o.kind || 'dead'; if (o.kind) dress(J, o.kind, W); g.visible = false; g.userData.free = true; W.scene.add(g); return wear(oldShapes(J, [J.flame]), 'ghoul', BODY[o.kind] || 'the_dead', { fix: o.kind });
 }

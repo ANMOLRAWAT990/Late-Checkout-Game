@@ -73,7 +73,7 @@ export const cel = {}; { const F = CEL, k = kit(F), { B, D, S } = F, c = cel;
 
 // ---- the hill --------------------------------------------------------------------------
 const tiles = {}; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) tiles['w' + i + j] = [-36 + i * 24, -12 + i * 24, -96 + j * 24, -72 + j * 24, { open: 1 }];
-export const HILL = makeFloor({ id: 'hill', ox: 900, look: { fog: .042, fogC: 0x0b1218, amb: 1.7, step: 'leaf', start: [0, -4], rain: 1, bed: { rain: .5, wind: .5, drone: .05, muffle: 9000 }, scares: { door: 0, lamps: 0, hands: 0, upstairs: 0, knock3: .4, smash: 0, giggle: 0, wail: 2, cough: 1.5 } }, rooms: tiles, links: [] });
+export const HILL = makeFloor({ id: 'hill', ox: 900, look: { fog: .042, fogC: 0x0b1218, amb: 1.7, step: 'leaf', start: [0, -4], rain: 1, bed: { rain: .5, wind: .5, drone: .05, muffle: 9000 }, scares: { door: 0, lamps: 0, hands: 0, upstairs: 0, scratch: 0, knock3: .4, smash: 0, giggle: 0, wail: 2, cough: 1.5 } }, rooms: tiles, links: [] });
 export const hill = {}; { const F = HILL, { B, D, S, C } = F, h = hill, sd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), t = (x, z) => 'w' + Math.min(2, Math.max(0, Math.floor((x + 36) / 24))) + Math.min(3, Math.max(0, Math.floor((z + 96) / 24)));
   for (const k in F.rooms) { const r = F.rooms[k]; for (const n in F.rooms) { const m = F.rooms[n]; if (Math.abs(m.x0 - r.x0) < 30 && Math.abs(m.z0 - r.z0) < 30) r.near.add(n); } const g = new THREE.PlaneGeometry(24, 24), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, u.getX(i) * 8, u.getY(i) * 8); S(k, g, moss, (r.x0 + r.x1) / 2 - F.ox, 0, (r.z0 + r.z1) / 2, 0, -q); }
   // the path climbs in a long bend past four milestones to the clearing

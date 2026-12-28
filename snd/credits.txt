@@ -63,3 +63,5 @@ Cackling Laugh.mp3 by fattirewhitey: http://www.freesound.org/people/fattirewhit
 footsteps wet snow.wav by lwdickens: http://www.freesound.org/people/lwdickens/sounds/263501/
 
 Voices: computer voices made with Kokoro-82M (Apache License 2.0), run through sherpa-onnx. No real person was recorded or copied.
+
+Files starting with x_ were generated from scratch with code for this game. They contain no recordings.

@@ -2,7 +2,8 @@
 import { DEV } from './tester.js';
 import { makeMusic } from './music.js';
 import { defs, make, echo } from './synth.js';
-let ctx, master, wet, sfx, noiseB, brownB;
+import { PLACES, placeEcho } from './space.js';
+let ctx, master, wet, sfx, room, beds, noiseB, brownB;
 const buf = {};
 export const A = { ready: false, vol: 0.9 };
 const R = Math.random;
@@ -22,7 +23,7 @@ export function initAudio() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.002;
   master = ctx.createGain(); master.gain.value = A.vol; master.connect(comp); comp.connect(ctx.destination);
-  sfx = ctx.createGain(); sfx.connect(master);
+  sfx = ctx.createGain(); sfx.connect(master); room = ctx.createGain(); beds = ctx.createGain(); beds.connect(sfx); makePlaces();
   noiseB = bake('_noise'); brownB = bake('_brown');
   // corridor reverb: silent until its echo has been worked out, a moment later
   const ch = PHONE ? 1 : 2, len = PHONE ? 1.4 : 2.2, rs = ctx.sampleRate;
@@ -31,16 +32,31 @@ export function initAudio() {
   A.ready = true; loadReal(); const wake = () => { if (ctx.state !== 'running' && !held) ctx.resume(); }; for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, wake, { passive: true }); bed(); score = makeMusic(ctx, sfx, wet, noiseB); if (DEV) window.SCORE = score; setInterval(() => { musicTick(); if (ctx.state === 'running') score.tick(); }, 50);
 }
 
+// ---- where you are --------------------------------------------------------
+// Effects go through the echo of the place you stand in. Music and voices keep the old one.
+const echoes = {}; let place = '';
+function makePlaces() { const names = Object.keys(PLACES), go = () => { const k = names.shift(); if (!k) return; const ch = PHONE ? 1 : 2, sr = ctx.sampleRate, d = Array.from({ length: ch }, () => placeEcho(k, sr, PHONE ? 1.2 : 9)), b = ctx.createBuffer(ch, d[0].length, sr), c = ctx.createConvolver(), g = ctx.createGain(); d.forEach((q, i) => b.copyToChannel(q, i)); c.buffer = b; g.gain.value = 0; c.connect(g); g.connect(master); echoes[k] = { c, g, on: false }; if (k === place) { place = ''; setPlace(k); } setTimeout(go, 30); }; go(); }
+export function setPlace(k) { if (!ctx || k === place) return; place = k; for (const n in echoes) { const e = echoes[n]; if (n === k) { clearTimeout(e.t); if (!e.on) room.connect(e.c); e.on = true; tgt(e.g.gain, PLACES[n][3], .12); } else if (e.on) { tgt(e.g.gain, 0, .18); clearTimeout(e.t); e.t = setTimeout(() => { room.disconnect(e.c); e.on = false; }, 1200); } } }
+// How much wall is between you and a sound: 0 none, 1 solid. The game fills this in.
+let blocked = null, live = new Set(), nextHear = 0; export const setBlocked = f => { blocked = f; };
+function hear(q, now) { const a = q.at, w = blocked ? blocked(listener.x, listener.z, a.x, a.z) : 0, d = Math.hypot(a.x - listener.x, a.z - listener.z), f = 18000 * Math.pow(.034, w) / (1 + d / 16), g = 1 - .42 * w; if (now) { q.f.frequency.value = f; q.g.gain.value = g; } else { tgt(q.f.frequency, f, .09); tgt(q.g.gain, g, .09); } }
+// a scare takes the rain and the wind away for a moment, as a real fright does
+const FRIGHT = { sting: 1, sting2: 1, screech: 1 }; function fright() { const g = beds.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.18, t, .03); g.setTargetAtTime(1, t + .9, 1.1); }
+export const soundState = at => ({ wall: at && blocked ? blocked(listener.x, listener.z, at.x, at.z) : 0, place, echoes: Object.keys(echoes).length, live: live.size, on: Object.keys(echoes).filter(k => echoes[k].on) });
+
 // ---- recordings ----------------------------------------------------------
-const REAL = {'breath':['gasp0','gasp1'],'pant':['pant0'],'tarab':['tarab0'],'cackle':['cackle0'],'click':['click0'],'cough':['cough0','cough1','cough2'],'creak':['creak0','creak1','creak2','creak3'],'crow':['crow0','crow1'],'cry':['cry0','cry1'],'drip0':['drip0'],'drip1':['drip1'],'drip2':['drip2'],'drip3':['drip3'],'drop':['drop0'],'evil':['evil0'],'gbreath':['gbreath0','gbreath1'],'giggle':['giggle0','giggle1'],'glass':['glass0','glass1','glass2'],'grav0':['grav0'],'grav1':['grav1'],'grav2':['grav2'],'grav3':['grav3'],'grav4':['grav4'],'groan':['groan0','groan1'],'howl':['howl0'],'knock':['knock0','knock1','knock2'],'leaf0':['leaf0'],'leaf1':['leaf1'],'leaf2':['leaf2'],'leaf3':['leaf3'],'leaf4':['leaf4'],'pound':['pound0'],'pour':['pour0'],'scrape':['scrape0'],'slam':['slam0','slam1'],'snore':['snore0'],'squelch0':['squelch0'],'squelch1':['squelch1'],'squelch2':['squelch2'],'squelch3':['squelch3'],'step0':['step0'],'step1':['step1'],'step2':['step2'],'step3':['step3'],'step4':['step4'],'step5':['step5'],'thunder':['thunder0','thunder1','thunder2'],'tick':['tick0','tick1'],'tile0':['tile0'],'tile1':['tile1'],'tile2':['tile2'],'tile3':['tile3'],'tile4':['tile4'],'toll':['toll0'],'wade0':['wade0'],'wade1':['wade1'],'wade2':['wade2'],'wade3':['wade3'],'wail':['wail0','wail1'],'yowl':['yowl0','yowl1']}, LOOPS = {rain:4.2,roof:4.2,wind:4.7444,gale:4.2,crickets:4.2,fire:4.2,flies:4.2,alarm:2.4};
+// x_ files are generated by late-checkout-characters/sound/source/make_sounds.py, the rest are recordings
+const REAL = {'porter_v':['x_porter_v0','x_porter_v1'],'porter_c':['x_porter_c0'],'mother_v':['x_mother_v0','x_mother_v1'],'mother_c':['x_mother_c0'],'bride_v':['x_bride_v0','x_bride_v1'],'bride_c':['x_bride_c0'],'tall_v':['x_tall_v0','x_tall_v1'],'tall_c':['x_tall_c0'],'listener_v':['x_listener_v0','x_listener_v1'],'listener_c':['x_listener_c0'],'caller_v':['x_caller_v0','x_caller_v1'],'caller_c':['x_caller_c0'],'dead_v':['x_dead_v0','x_dead_v1'],'dead_c':['x_dead_c0'],'hanged_v':['x_hanged_v0','x_hanged_v1'],'hanged_c':['x_hanged_c0'],'half_v':['x_half_v0','x_half_v1'],'half_c':['x_half_c0'],'shadow_v':['x_shadow_v0'],'dancer_c':['x_dancer_c0'],'rumble':['x_rumble0','x_rumble1','x_rumble2'],'whisper':['x_whisper0','x_whisper1','x_whisper2','x_whisper3'],'moan':['x_moan0','x_moan1','x_moan2'],'sob':['x_sob0','x_sob1'],'screech':['x_screech0','x_screech1'],'choir':['x_choir0'],'crack':['x_crack0','x_crack1'],'drag':['x_drag0','x_drag1','x_drag2'],'scratch':['x_scratch0','x_scratch1','x_scratch2'],'skitter':['x_skitter0','x_skitter1'],'pipes':['x_pipes0','x_pipes1','x_pipes2'],'above':['x_above0','x_above1','x_above2'],'heart':['x_heart0'],'bell':['x_bell0'],'ring':['x_ring0'],'musicbox':['x_musicbox0'],'sting':['x_sting0','x_sting1','x_sting2'],'sting2':['x_sting20','x_sting21'],'low':['x_low0','x_low1'],'riser':['x_riser0'],'breath':['gasp0','gasp1'],'pant':['pant0'],'tarab':['tarab0'],'cackle':['cackle0'],'click':['click0'],'cough':['cough0','cough1','cough2'],'creak':['creak0','x_creak0','creak1','x_creak1','creak2','x_creak2','creak3','x_creak3'],'crow':['crow0','crow1'],'cry':['cry0','cry1'],'drip0':['drip0'],'drip1':['drip1'],'drip2':['drip2'],'drip3':['drip3'],'drop':['drop0'],'evil':['evil0'],'gbreath':['gbreath0','gbreath1'],'giggle':['giggle0','giggle1'],'glass':['glass0','glass1','glass2'],'grav0':['grav0'],'grav1':['grav1'],'grav2':['grav2'],'grav3':['grav3'],'grav4':['grav4'],'groan':['groan0','groan1'],'howl':['howl0'],'knock':['knock0','x_knock0','knock1','x_knock1','knock2','x_knock2','x_knock3'],'leaf0':['leaf0'],'leaf1':['leaf1'],'leaf2':['leaf2'],'leaf3':['leaf3'],'leaf4':['leaf4'],'pound':['pound0'],'pour':['pour0'],'scrape':['scrape0'],'slam':['slam0','slam1'],'snore':['snore0'],'squelch0':['squelch0'],'squelch1':['squelch1'],'squelch2':['squelch2'],'squelch3':['squelch3'],'step0':['step0'],'step1':['step1'],'step2':['step2'],'step3':['step3'],'step4':['step4'],'step5':['step5'],'thunder':['thunder0','x_thunder0','thunder1','x_thunder1','thunder2'],'tick':['tick0','tick1'],'tile0':['tile0'],'tile1':['tile1'],'tile2':['tile2'],'tile3':['tile3'],'tile4':['tile4'],'toll':['toll0'],'wade0':['wade0'],'wade1':['wade1'],'wade2':['wade2'],'wade3':['wade3'],'wail':['wail0','wail1'],'yowl':['yowl0','yowl1']}, LOOPS = {rain:4.2,roof:4.2,wind:4.7444,gale:4.2,crickets:4.2,fire:4.2,flies:4.2,alarm:2.4};
 // some sounds are better as a recording with the old synthesised body underneath
-const MIX = { slam: .7, pound: .8, drag: .8, screech: .8, gbreath: .45, thunder: .5 }, LVL = { step: .8, tile: .75, grav: .8, leaf: .8, tick: .55, click: .5, breath: .8, gbreath: 1.1, thunder: 1.2, knock: 1.05, scrape: .55, yowl: .5, alarm: .5 }, ALSO = { drag: 'scrape', screech: 'yowl' };
+const MIX = { slam: .7, pound: .8, gbreath: .45, thunder: .5 }, LVL = { listener_v: 1.7, bride_v: 1.3, dead_v: 1.2, rumble: 1.3, step: .8, tile: .75, grav: .8, leaf: .8, tick: .55, click: .5, breath: .8, gbreath: 1.1, thunder: 1.2, knock: 1.05, scrape: .55, yowl: .5, alarm: .5 }, ALSO = {};
 const rec = {}, getting = {}; const fetchBuf = (key, url) => getting[key] ??= fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => { const p = ctx.decodeAudioData(a, y, n); p?.catch?.(n); })).then(b => rec[key] = b).catch(() => { rec[key] = null; });
 async function loadReal() { const all = [...new Set(Object.values(REAL).flat()), ...Object.keys(LOOPS).map(k => 'L_' + k)]; let i = 0; const go = async () => { while (i < all.length) { const k = all[i++]; await fetchBuf(k, 'snd/' + k + '.mp3'); if (k === 'L_rain' || k === 'L_wind' || k === 'L_roof') bedReal(); } }; for (let n = 0; n < 4; n++) go(); }
-const realOf = name => { const v = REAL[ALSO[name] || name]; if (!v) return null; const b = rec[v[Math.floor(R() * v.length)]] || rec[v[0]]; return b || null; };
+const last = {}; const realOf = name => { const v = REAL[ALSO[name] || name]; if (!v) return null; let i = Math.floor(R() * v.length); if (v.length > 1 && i === last[v[0]]) i = (i + 1) % v.length; last[v[0]] = i; const b = rec[v[i]] || rec[v[0]]; return b || null; };
 export const loops = () => Object.keys(LOOPS);
 // ---- playback -----------------------------------------------------------
+const EXACT = { bell: 1, ring: 1, beep: 1, mring: 1, buzz: 1, toll: 1, whistle: 1, musicbox: 1, tick: 1, horn: 1, alarm: 1, click: 1, interf: 1, static: 1, tarab: 1 }; // things that must sound the same each time
 export function play(name, o = {}) {
+  if (ctx && !o.synth) { if (FRIGHT[name]) fright(); if (!o.loop && !EXACT[name]) o = { ...o, vary: o.vary ?? .09, gain: (o.gain ?? 1) * (.88 + R() * .24) }; }
   if (name === 'breath' && o.rate < .8 && !o.muffle) name = 'gbreath';
   if (ctx && !o.synth) { const lk = LOOPS[name] && o.loop && rec['L_' + name], r = lk || (name !== 'alarm' || !o.loop ? realOf(name) : null); if (r) { const base = name.replace(/\d$/, ''), real = playBuf(r, { ...o, gain: (o.gain ?? 1) * (LVL[ALSO[name] || base] ?? .9), loopLen: lk ? LOOPS[name] : 0 }); if (!MIX[name] || lk) return real; const syn = play(name, { ...o, synth: 1, gain: (o.gain ?? 1) * MIX[name] }); return { stop(t) { real.stop(t); syn.stop(t); }, move(p) { real.move(p); syn.move(p); }, gain(v) { real.gain(v); syn.gain(v); } }; } if (name === 'pant' || name === 'tarab') name = 'breath'; }
   if (!ctx || !(buf[name] || bake(name))) return { stop() { }, move() { }, gain() { } };
@@ -50,17 +66,18 @@ function playBuf(b, o) {
   const s = ctx.createBufferSource(); s.buffer = b; if (o.loopLen) { s.loopStart = .1; s.loopEnd = .1 + o.loopLen; } s.playbackRate.value = (o.rate || 1) * (o.vary ? 1 + (R() - .5) * o.vary : 1); s.loop = !!o.loop;
   const g = ctx.createGain(); g.gain.value = o.gain ?? 1; s.connect(g); let out = g;
   if (o.muffle) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.muffle; g.connect(f); out = f; }
-  let pan;
+  let pan, q = null;
   if (o.at) {
+    const f = ctx.createBiquadFilter(), h = ctx.createGain(); f.type = 'lowpass'; f.Q.value = .4; out.connect(f); f.connect(h); out = h; q = { f, g: h, at: { x: o.at.x, z: o.at.z } }; hear(q, true); if (o.loop || b.duration > .5) { live.add(q); s.onended = () => live.delete(q); }
     pan = ctx.createPanner(); pan.panningModel = PHONE ? 'equalpower' : 'HRTF'; pan.distanceModel = 'inverse'; pan.refDistance = o.ref || 1.6; pan.rolloffFactor = o.roll ?? 1.1; setP(pan, o.at); out.connect(pan); out = pan;
   }
-  out.connect(sfx); const w = ctx.createGain(); w.gain.value = o.wet ?? .5; out.connect(w); w.connect(wet);
+  out.connect(sfx); const w = ctx.createGain(); w.gain.value = o.wet ?? .5; out.connect(w); w.connect(room);
   s.start(ctx.currentTime + (o.delay || 0));
-  return { stop(t = .05) { try { g.gain.setTargetAtTime(0, ctx.currentTime, t); s.stop(ctx.currentTime + t * 6); } catch (e) { } }, move(p) { pan && setP(pan, p); }, gain(v) { g.gain.setTargetAtTime(v, ctx.currentTime, .08); } };
+  return { stop(t = .05) { try { g.gain.setTargetAtTime(0, ctx.currentTime, t); s.stop(ctx.currentTime + t * 6); } catch (e) { } }, move(p) { if (pan) { setP(pan, p); q.at.x = p.x; q.at.z = p.z; } }, gain(v) { g.gain.setTargetAtTime(v, ctx.currentTime, .08); } };
 }
 function setP(p, a) { const y = a.y ?? 1.2; if (p.positionX) { p.positionX.value = a.x; p.positionY.value = y; p.positionZ.value = a.z; } else p.setPosition(a.x, y, a.z); }
 export function setListener(p, fx, fy, fz) {
-  if (!ctx) return; const l = ctx.listener; Object.assign(listener, p);
+  if (!ctx) return; const l = ctx.listener; Object.assign(listener, p); if (live.size && ctx.currentTime > nextHear) { nextHear = ctx.currentTime + .1; for (const q of live) hear(q); }
   if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = fx; l.forwardY.value = fy; l.forwardZ.value = fz; }
   else { l.setPosition(p.x, p.y, p.z); l.setOrientation(fx, fy, fz, 0, 1, 0); }
 }
@@ -87,9 +104,9 @@ export function blip(who, fx) { if (!ctx) return; const [f, w] = TONE[who] || [2
 
 // ---- beds: rain, drone, chase music --------------------------------------
 const B = {};
-function loopNoise(b, type, f, q, gain) { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); g.connect(sfx); s.start(); return { g, f: fl }; }
+function loopNoise(b, type, f, q, gain, to = sfx) { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = ctx.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); g.connect(to); s.start(); return { g, f: fl }; }
 function bed() {
-  B.rain = loopNoise(noiseB, 'lowpass', 900, .3, 0); B.rain2 = loopNoise(noiseB, 'bandpass', 3800, .5, 0); B.wind = loopNoise(brownB, 'bandpass', 240, 1.2, 0);
+  B.rain = loopNoise(noiseB, 'lowpass', 900, .3, 0, beds); B.rain2 = loopNoise(noiseB, 'bandpass', 3800, .5, 0, beds); B.wind = loopNoise(brownB, 'bandpass', 240, 1.2, 0, beds);
   const dg = ctx.createGain(); dg.gain.value = 0; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180; f.Q.value = 5; dg.connect(sfx); f.connect(dg);
   for (const q of [36.7, 37.1, 55.3, 77.9]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = q; const g = ctx.createGain(); g.gain.value = q > 60 ? .12 : .3; o.connect(g); g.connect(f); o.start(); }
   const l = ctx.createOscillator(); l.frequency.value = .07; const lg = ctx.createGain(); lg.gain.value = 90; l.connect(lg); lg.connect(f.frequency); l.start();
@@ -101,10 +118,13 @@ function bed() {
   B.tension = tg;
 }
 // once the recordings arrive, real rain and wind replace the filtered noise
-function bedReal() { const put = (k, name, f) => { const b = rec['L_' + name]; if (!b || !B[k] || B[k].real) return; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOPS[name]; B[k].f.disconnect(); const g = ctx.createGain(); g.gain.value = f; if (k === 'wind') s.connect(g); else { const fl = B[k].f; s.connect(fl); fl.connect(g); } g.connect(B[k].g); B[k].real = 1; s.start(0, R() * 2); }; put('rain', 'rain', 1.3); put('rain2', 'roof', 1.1); put('wind', 'wind', 1.5); }
+function bedReal() { const put = (k, name, f) => { const b = rec['L_' + name]; if (!b || !B[k] || B[k].real) return; B[k].f.disconnect(); const g = ctx.createGain(); g.gain.value = f * .72; if (k !== 'wind') B[k].f.connect(g); g.connect(B[k].g); B[k].real = 1;
+  // three copies at different speeds, each swelling in its own time, so the ear cannot find the place where it repeats
+  [[1, 1], [.83, .8], [1.17, .55]].slice(0, PHONE ? 2 : 3).forEach(([rate, lv], i) => { const s = ctx.createBufferSource(), a = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOPS[name]; s.playbackRate.value = rate; a.gain.value = lv; o.frequency.value = [.043, .071, .029][i] * (k === 'wind' ? 1.7 : 1); og.gain.value = lv * (k === 'wind' ? .55 : .25); o.connect(og); og.connect(a.gain); o.start(); s.connect(a); a.connect(k === 'wind' ? g : B[k].f); s.start(0, R() * 3); }); }; put('rain', 'rain', 1.3); put('rain2', 'roof', 1.1); put('wind', 'wind', 1.5); }
 const tgt = (p, v, t = .6) => p.setTargetAtTime(v, ctx.currentTime, t);
+let rainNow = 0; export const rainLevel = () => rainNow; // the storm follows the rain
 export function setBed({ rain, hiss, wind, drone, tension, muffle }, t = .6) {
-  if (!ctx) return;
+  if (rain != null) rainNow = rain; if (!ctx) return;
   if (rain != null) tgt(B.rain.g.gain, rain, t); if (hiss != null) tgt(B.rain2.g.gain, hiss, t); if (wind != null) tgt(B.wind.g.gain, wind, t);
   if (drone != null) tgt(B.drone.g.gain, drone, t); if (tension != null) tgt(B.tension.gain, tension, t); if (muffle != null) tgt(B.rain.f.frequency, muffle, t);
 }
