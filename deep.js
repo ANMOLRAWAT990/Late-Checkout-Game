@@ -1,5 +1,6 @@
 // The places the lodge never had: map builder, path finding, the things that hunt there, and scares that work anywhere.
 import * as THREE from './vendor/three.module.min.js';
+import * as Snd from './audio.js';
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js';
 import { REG, mat, boxG } from './world.js';
 import { G, P, W, Po, J, T, V3, Lt, C, HIDES, keys, wait, until, tween, item, play, setBed, shake, fearUp, flicker, los, inView, jump, caught, ghosts, makeGhoul, face, fwd, whisperName, cryOf, voiceOf, toast, setDoor, chaseMusic, mob, region, camera, porterOff, placePorter, speaking, diff, clamp, lerp, rand, pick, habit, S as LS } from './game.js';
@@ -75,7 +76,7 @@ let lampT = 0; G.deepTick = dt => {
 export const foes = new Set(); const stepSnd = { bare: 'squelch', shoe: 'step', wet: 'wade' };
 // sight: metres it sees you with the torch on. ear: how well it hears. mode: roam, or 'angel' (moves only while you are not looking)
 export class Foe {
-  constructor(F, m, o = {}) { Object.assign(this, { F, m, x: 0, z: 0, yaw: 0, sp: 1.15, run: 3.5, sight: 9, ear: 1, st: 'off', t: 0, sus: 0, path: null, pt: 0, gait: 0, stride: .8, foot: 'bare', reach: .8, name: 'It', voice: 'gbreath', vt: 4, crawl: false, tall: 0, head: 1.2, ...o }); const k = this.kind || (m.isPorter ? 'porter' : m.kind); this.cry = cryOf(k); if (voiceOf(k)) { this.voice = voiceOf(k); this.vr = 1; } foes.add(this); m.g.visible = false; }
+  constructor(F, m, o = {}) { Object.assign(this, { F, m, x: 0, z: 0, yaw: 0, sp: 1.15, run: 3.5, sight: 9, ear: 1, st: 'off', t: 0, sus: 0, path: null, pt: 0, gait: 0, stride: .8, foot: 'bare', reach: .8, name: 'It', voice: 'gbreath', vt: 4, crawl: false, tall: 0, head: 1.2, ...o }); const k = this.kind || (m.isPorter ? 'porter' : m.kind); this.cry = cryOf(k); Snd.readySound(k); if (voiceOf(k)) { this.voice = voiceOf(k); this.vr = 1; } foes.add(this); m.g.visible = false; }
   put(x, z, st = 'roam') { this.x = x + this.F.ox; this.z = z; this.st = st; this.t = 0; this.path = null; this.sus = 0; this.m.g.visible = !this.inv; this.show(0); return this; }
   spawn(lo = 9, hi = 30, st = 'roam') { const p = spotNear(this.F, lo, hi, { unseen: 1 }) || spotNear(this.F, lo * .6, 99, {}) || { x: P.x + 8, z: P.z }; return this.put(p.x - this.F.ox, p.z, st); }
   off() { const c = this.st === 'chase'; this.st = 'off'; this.m.g.visible = false; if (c) chaseMusic(0); G.fearT = 0; }
