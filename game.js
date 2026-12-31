@@ -435,7 +435,7 @@ function updScares(dt) {
 }
 export const scareNow = k => S[k]();
 
-export const mob = makeMobile({ camera, scene: W.scene, play, G, Po, P, W, near: () => { if (G.film || C.tape || G.nightCam || G.away) return 99; /* memories, tapes and scenes you are not in: your mobile stays quiet */ let d = Po.mode === 'off' ? 99 : Math.hypot(P.x - Po.x, P.z - Po.z); return Math.min(d, G.foeNear?.()?.d ?? 99); }, log: logIt }); mob.onSelf = async () => { await wait(1.8); await until(() => !speaking() && !G.lock && !C.on && !G.dead, 20); if (G.state === 'play' && !speaking() && Po.mode === 'off') say('k10'); else mob.told = 0; };
+export const mob = makeMobile({ camera, scene: W.scene, play, G, Po, P, W, C, near: () => { if (G.film || C.tape || G.nightCam || G.away) return 99; /* memories, tapes and scenes you are not in: your mobile stays quiet */ let d = Po.mode === 'off' ? 99 : Math.hypot(P.x - Po.x, P.z - Po.z); return Math.min(d, G.foeNear?.()?.d ?? 99); }, log: logIt }); mob.onSelf = async () => { await wait(1.8); await until(() => !speaking() && !G.lock && !C.on && !G.dead, 20); if (G.state === 'play' && !speaking() && Po.mode === 'off') say('k10'); else mob.told = 0; };
 // ---- main loop ------------------------------------------------------------------------
 // which piece is playing: one for every place, and it steps back when he is near or somebody talks
 const SONG = { out: 'road', lobby: 'lobby', front: 'lobby', hall: 'hall', r101: 'r101', r102: 'r102', r103: 'r103', r104: 'r104', cup: 'cup', staff: 'tara' };
